@@ -28,6 +28,13 @@ from templates import (
 # Initialize the MCP server
 mcp = FastMCP("anki-mcp-server", instructions=SERVER_INSTRUCTIONS)
 
+# Outils decision_kit (dedup_cards, existing_rectos), optionnels : sans le package, le serveur démarre normalement.
+try:
+    from decision_kit.mcp import register as _register_decision_kit
+    _register_decision_kit(mcp)
+except ImportError:
+    pass
+
 
 class AnkiConnectError(Exception):
     """Raised when AnkiConnect returns an error response."""
