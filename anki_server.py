@@ -32,8 +32,9 @@ mcp = FastMCP("anki-mcp-server", instructions=SERVER_INSTRUCTIONS)
 try:
     from decision_kit.mcp import register as _register_decision_kit
     _register_decision_kit(mcp)
-except ImportError:
-    pass
+except ImportError as _e:
+    import sys as _sys
+    print(f"[anki-mcp] decision_kit non chargé ({_e}) — Python : {_sys.executable}", file=_sys.stderr)
 
 
 class AnkiConnectError(Exception):
