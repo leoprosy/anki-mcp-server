@@ -507,6 +507,24 @@ async def delete_cards(
         return json.dumps({"success": False, "deleted": 0, "message": f"Connection error: {describe_error(e)}"})
 
 
+@mcp.tool()
+async def move_cards(note_ids: List[int], deck_name: str) -> str:
+    """Move notes (all their cards) to another deck, keeping review history and tags.
+
+    Args:
+        note_ids: Note IDs to move (from search_cards results)
+        deck_name: Target deck, created if missing (e.g. "Parent::Child")
+    """
+    try:
+        cards = await request_anki("findCards", query="nid:" + ",".join(map(str, note_ids)))
+        await request_anki("changeDeck", cards=cards, deck=deck_name)
+        return json.dumps({"success": True, "moved_cards": len(cards), "deck": deck_name})
+    except AnkiConnectError as e:
+        return json.dumps({"success": False, "message": f"AnkiConnect error: {e}"})
+    except Exception as e:
+        return json.dumps({"success": False, "message": f"Connection error: {describe_error(e)}"})
+
+
 # ─── Note Types / Models (Phase 2) ─────────────────────────────────────────────
 
 
