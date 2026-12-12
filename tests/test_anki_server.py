@@ -24,6 +24,7 @@ from anki_server import (
     delete_deck,
     get_note_types,
     list_decks,
+    move_cards,
     request_anki,
     search_cards,
     sync_anki,
@@ -498,6 +499,17 @@ class TestDeleteCards:
         data = json.loads(raw)
         assert data["success"] is True
         assert data["deleted"] == 2
+
+
+class TestMoveCards:
+    @pytest.mark.asyncio
+    async def test_moves_cards(self):
+        client = _mock_post(result=[11, 12])
+        with patch("anki_server.httpx.AsyncClient", return_value=client):
+            raw = await move_cards(note_ids=[1], deck_name="A::B")
+        data = json.loads(raw)
+        assert data["success"] is True
+        assert data["moved_cards"] == 2
 
 
 # ─── sync_anki ─────────────────────────────────────────────────────────────────
